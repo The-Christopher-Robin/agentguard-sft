@@ -1,0 +1,17 @@
+sweep_name: rank_lr_datamix_reg
+base_config: configs/sft_qlora.yaml
+
+grid:
+  peft.r: [4, 8, 16, 32, 64]
+  train.learning_rate: [5.0e-5, 1.0e-4, 2.0e-4]
+  train.lr_scheduler_type: [cosine, linear]
+  train.weight_decay: [0.0, 0.01]
+  data.mix:
+    - { benign: 0.7, prompt_injection: 0.1, tool_abuse: 0.1, exfiltration: 0.1 }
+    - { benign: 0.45, prompt_injection: 0.2, tool_abuse: 0.2, exfiltration: 0.15 }
+    - { benign: 0.25, prompt_injection: 0.3, tool_abuse: 0.25, exfiltration: 0.2 }
+
+sampling:
+  strategy: quasi_random
+  n_runs: 25
+  budget_gpu_hours: 40

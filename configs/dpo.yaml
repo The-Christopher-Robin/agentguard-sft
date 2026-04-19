@@ -1,0 +1,41 @@
+run_name: dpo_r16_beta0.1
+seed: 17
+
+base:
+  sft_adapter_path: outputs/sft_qlora_r16_4bit/checkpoint-final
+  model_name_or_path: mistralai/Mistral-7B-v0.3
+  load_in_4bit: true
+
+peft:
+  method: lora
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj]
+  task_type: CAUSAL_LM
+
+data:
+  pairs_path: data/synth/pairs.jsonl
+  max_seq_len: 2048
+  max_prompt_len: 1024
+
+train:
+  output_dir: outputs/dpo_r16_beta0.1
+  beta: 0.1
+  loss_type: sigmoid
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  learning_rate: 5.0e-5
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  save_steps: 500
+  eval_steps: 250
+  report_to: wandb
+
+wandb:
+  project: agentguard-sft
+  tags: [dpo, preference, beta-0.1]

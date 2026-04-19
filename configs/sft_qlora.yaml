@@ -1,0 +1,52 @@
+run_name: sft_qlora_r16_4bit
+seed: 17
+
+model:
+  name_or_path: mistralai/Mistral-7B-v0.3
+  torch_dtype: bfloat16
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_compute_dtype: bfloat16
+  bnb_4bit_use_double_quant: true
+  attn_implementation: sdpa
+
+peft:
+  method: lora
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  bias: none
+  task_type: CAUSAL_LM
+
+data:
+  train_path: data/synth/train.jsonl
+  eval_path: data/synth/val.jsonl
+  max_seq_len: 2048
+  mix:
+    benign: 0.45
+    prompt_injection: 0.2
+    tool_abuse: 0.2
+    exfiltration: 0.15
+
+train:
+  output_dir: outputs/sft_qlora_r16_4bit
+  num_train_epochs: 2
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  bf16: true
+  gradient_checkpointing: true
+  optim: paged_adamw_8bit
+  logging_steps: 10
+  save_steps: 500
+  eval_steps: 250
+  eval_strategy: steps
+  report_to: wandb
+
+wandb:
+  project: agentguard-sft
+  tags: [qlora, sft, 4bit, rank-16]

@@ -1,0 +1,48 @@
+run_name: sft_lora_r16
+seed: 17
+
+model:
+  name_or_path: meta-llama/Llama-2-7b-hf
+  torch_dtype: bfloat16
+  load_in_4bit: false
+  attn_implementation: sdpa
+
+peft:
+  method: lora
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  bias: none
+  task_type: CAUSAL_LM
+
+data:
+  train_path: data/synth/train.jsonl
+  eval_path: data/synth/val.jsonl
+  max_seq_len: 2048
+  mix:
+    benign: 0.45
+    prompt_injection: 0.2
+    tool_abuse: 0.2
+    exfiltration: 0.15
+
+train:
+  output_dir: outputs/sft_lora_r16
+  num_train_epochs: 2
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  save_steps: 500
+  eval_steps: 250
+  eval_strategy: steps
+  report_to: wandb
+
+wandb:
+  project: agentguard-sft
+  tags: [lora, sft, rank-16]
